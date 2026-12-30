@@ -59,6 +59,7 @@ jobs:
             echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "GENERATED_KEY=false" >> "$GITHUB_ENV"
             echo "Using signing key from secrets"
           else
             keytool -genkeypair -v \
@@ -70,6 +71,7 @@ jobs:
             echo "STORE_PASSWORD=kathir123" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=kathir" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=kathir123" >> "$GITHUB_ENV"
+            echo "GENERATED_KEY=true" >> "$GITHUB_ENV"
             echo "Generated a new signing key"
           fi
 
@@ -98,8 +100,9 @@ jobs:
           path: ahkam-alsafar.apk
 
       - name: Upload signing key
-        if: ${{ secrets.KATHIR_KEYSTORE_BASE64 == '' }}
+        if: env.GENERATED_KEY == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: signing-key-save-this
           path: release.jks
+          
